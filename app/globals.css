@@ -1,0 +1,60 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --primary-600: #0E7490;
+  --primary-500: #06B6D4;
+  --primary-50: #ECFEFF;
+  --secondary-600: #15803D;
+  --secondary-50: #F0FDF4;
+  --accent-500: #F59E0B;
+  --danger-600: #DC2626;
+  --neutral-900: #0F172A;
+  --neutral-700: #334155;
+  --neutral-500: #64748B;
+  --neutral-200: #E2E8F0;
+  --neutral-100: #F1F5F9;
+
+  --background: 210 40% 98%;
+  --foreground: 222.2 84% 4.9%;
+  --card: 0 0% 100%;
+  --card-foreground: 222.2 84% 4.9%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 222.2 84% 4.9%;
+  --primary: 192.9 82.3% 31%;
+  --primary-foreground: 210 40% 98%;
+  --secondary: 142.1 76.2% 28.8%;
+  --secondary-foreground: 210 40% 98%;
+  --muted: 210 40% 96.1%;
+  --muted-foreground: 215.4 16.3% 46.9%;
+  --accent: 37.7 92.1% 50.2%;
+  --accent-foreground: 222.2 47.4% 11.2%;
+  --destructive: 0 72.2% 50.6%;
+  --destructive-foreground: 210 40% 98%;
+  --border: 214.3 31.8% 91.4%;
+  --input: 214.3 31.8% 91.4%;
+  --ring: 192.9 82.3% 31%;
+  --radius: 0.75rem;
+}
+
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
+  background-color: #F8FAFC;
+  color: #0F172A;
+}
+
+.lite-mode *,
+.lite-mode *::before,
+.lite-mode *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}
+
+.lite-mode img:not([data-lite-hide="false"]),
+.lite-mode [data-lite-hide="true"] {
+  display: none !important;
+}

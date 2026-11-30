@@ -1,0 +1,148 @@
+-- ============================================================
+-- Schema.sql - Portal UMKM Manokwari Satu Pintu
+-- FOKUS FIREBASE FIRESTORE (Bukan PostgreSQL)
+-- File ini adalah dokumentasi skema + aturan yang harus di-apply
+-- di Firebase Console. Firestore adalah NoSQL, jadi tidak ada
+-- CREATE TABLE, tapi struktur koleksi di bawah ini WAJIB diikuti.
+-- ============================================================
+
+-- ============================================================
+-- 1. KOLEKSI: umkm
+-- Path: /umkm/{kode_umkm}  -> Dokumen ID = kode_umkm (MKW-2026-0001)
+-- ============================================================
+-- Field:
+--   kode_umkm        : string, PK, format MKW-YYYY-NNNN, contoh MKW-2026-0001
+--   nama_usaha       : string, required, min 3 karakter
+--   nama_pemilik     : string, required
+--   nik              : string, required, 16 digit, UNIQUE (cek di server)
+--   jenis_usaha      : string, enum ['Kuliner','Kerajinan','Perikanan','Pertanian','Jasa','Lainnya']
+--   distrik          : string, enum ['Manokwari Barat','Manokwari Timur','Manokwari Utara','Manokwari Selatan','Warmare','Prafi','Manokwari','Sidey','Masni']
+--   alamat           : string, required
+--   no_hp            : string, required, format +62 / 08
+--   nib              : string, optional (13 digit jika diisi)
+--   deskripsi        : string, optional, max 500 karakter
+--   foto_ktp_url     : string, optional, URL eksternal jika ada
+--   has_ktp          : boolean, optional, true jika foto KTP tersimpan di umkm_dokumen
+--   foto_usaha_url   : string, optional, URL foto produk/tempat usaha (penambahan)
+--   status           : string, enum ['MENUNGGU_VERIFIKASI','TERVERIFIKASI','BUTUH_PERBAIKAN','DITOLAK'], default MENUNGGU_VERIFIKASI
+--   alasan_penolakan : string, optional, diisi admin saat tolak / butuh perbaikan
+--   is_sample        : boolean, optional, true untuk 12 data contoh demo (bisa dihapus admin)
+--   owner_uid        : string, optional, UID akun pelaku UMKM jika mendaftar saat login
+--   verified_by      : string, optional, email admin yang memverifikasi
+--   created_at       : timestamp, serverTimestamp()
+--   updated_at       : timestamp, serverTimestamp()
+--
+-- ============================================================
+-- 1b. KOLEKSI PRIVAT: umkm_dokumen (Alternatif Gratis Tanpa Firebase Storage Blaze)
+-- Path: /umkm_dokumen/{kode_umkm} -> HANYA bisa dibaca Admin
+-- ============================================================
+-- Field:
+--   kode_umkm        : string
+--   data_url         : string, foto KTP terkompresi (< 200 KB) format JPEG base64
+--   updated_at       : timestamp
+--
+-- Index yang WAJIB dibuat di Firestore Console > Indexes:
+--   umkm: distrik ASC, status ASC, created_at DESC
+--   umkm: jenis_usaha ASC, status ASC
+--   umkm: status ASC, created_at DESC
+--   umkm: nik ASC (untuk cek duplikat)
+
+-- ============================================================
+-- 2. KOLEKSI: pengaduan
+-- Path: /pengaduan/{kode_aduan} -> Dokumen ID = ADU-2026-0001
+-- ============================================================
+-- Field:
+--   kode_aduan       : string, PK, format ADU-YYYY-NNNN
+--   umkm_id          : string, optional, referensi ke umkm.kode_umkm (bisa null)
+--   nama_pelapor     : string, required
+--   no_hp            : string, required
+--   kategori         : string, enum ['NIB Tidak Keluar','Data Tidak Muncul','Butuh Modal','Butuh Pelatihan','Izin Lambat','Lainnya']
+--   judul            : string, required
+--   isi              : string, required
+--   status           : string, enum ['BARU','DIPROSES','SELESAI'], default BARU
+--   balasan_admin    : string, optional
+--   handled_by       : string, optional, email admin yang menanggapi (penambahan)
+--   owner_uid        : string, optional, UID pelaku UMKM jika login (penambahan)
+--   created_at       : timestamp
+--   updated_at       : timestamp
+--
+-- Index:
+--   pengaduan: status ASC, created_at DESC
+
+-- ============================================================
+-- 3. KOLEKSI: koperasi
+-- Path: /koperasi/{autoId}
+-- ============================================================
+-- Field:
+--   nama_koperasi      : string, required
+--   nomor_badan_hukum  : string, optional (penambahan)
+--   ketua              : string, required
+--   jumlah_anggota     : number, default 0
+--   distrik            : string, required
+--   alamat             : string
+--   status             : string, enum ['AKTIF','NONAKTIF'], default AKTIF
+--   is_sample          : boolean, optional (penambahan untuk data contoh demo)
+--   created_at         : timestamp
+--   updated_at         : timestamp
+
+-- ============================================================
+-- 4. KOLEKSI: admins (untuk multi-role staff dinas)
+-- Path: /admins/{uid} -> uid dari Firebase Auth
+-- ============================================================
+-- Field:
+--   email            : string
+--   nama             : string
+--   role             : string, 'super_admin' | 'admin' | 'petugas'
+--   aktif            : boolean, default true (penambahan)
+--   created_at       : timestamp
+
+-- ============================================================
+-- 5. KOLEKSI TAMBAHAN: users (Akun Pelaku UMKM / Warga - Opsional Login)
+-- Path: /users/{uid} -> uid dari Firebase Auth
+-- ============================================================
+-- Field:
+--   email            : string
+--   nama             : string
+--   no_hp            : string, optional
+--   distrik          : string, optional
+--   role             : string, 'pelaku_umkm'
+--   created_at       : timestamp
+
+-- ============================================================
+-- 6. KOLEKSI TAMBAHAN: berita_agenda (Pengganti Berita & Agenda Website Lama)
+-- Path: /berita_agenda/{autoId}
+-- ============================================================
+-- Field:
+--   judul            : string, required
+--   ringkasan        : string, required
+--   isi              : string, required
+--   tipe             : string, enum ['BERITA','AGENDA','PENGUMUMAN']
+--   tanggal_kegiatan : string, optional
+--   lokasi           : string, optional
+--   published        : boolean, default true
+--   created_at       : timestamp
+
+-- ============================================================
+-- 7. KOLEKSI TAMBAHAN: audit_logs (Jejak Audit IT Governance)
+-- Path: /audit_logs/{autoId}
+-- ============================================================
+-- Field:
+--   actor_email       : string
+--   actor_role        : string
+--   action            : string (VERIFY_UMKM, REJECT_UMKM, REPLY_PENGADUAN, SEED_DATA, CREATE_ADMIN, dll)
+--   target_collection : string
+--   target_id         : string
+--   detail            : string
+--   created_at        : timestamp
+
+-- ============================================================
+-- 8. KOLEKSI TAMBAHAN: counters (Generator ID Sekuensial Atomik)
+-- Path: /counters/{counterId} -> contoh 'umkm_2026', 'pengaduan_2026'
+-- ============================================================
+-- Field:
+--   seq              : number, counter terakhir
+
+-- ============================================================
+-- 9. FIRESTORE SECURITY RULES -> Lihat file firestore.rules
+-- 10. STORAGE RULES -> Lihat file storage.rules
+-- ============================================================
