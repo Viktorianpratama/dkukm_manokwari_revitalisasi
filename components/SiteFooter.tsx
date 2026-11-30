@@ -146,7 +146,7 @@ export function SiteFooter() {
             Semua hak dilindungi.
           </p>
           <p className="text-slate-500">
-            Revitalisasi Portal Satu Pintu — Dari 0 Data Menjadi Terverifikasi
+             Kelompok 1 - Revitalisasi Portal Satu Pintu — Dari 0 Data Menjadi Terverifikasi
           </p>
         </div>
       </div>
